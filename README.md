@@ -1,56 +1,33 @@
 # tsnet-ssh-forward
 
-A minimal, app-scoped Tailscale SSH forwarder for macOS — available as both a standalone Go CLI and a lightweight native SwiftUI menu-bar app (**`TSNetSSH.app`**).
-
-It uses [`tailscale.com/tsnet`](https://pkg.go.dev/tailscale.com/tsnet) to join your Tailnet as a userspace node and forward incoming TCP connections on port `22` to your Mac's local SSH server (`127.0.0.1:22`). **No system-wide Tailscale VPN or routing changes required.**
-
-## Why?
-
-- Keep Tailscale scoped strictly to SSH access instead of routing all macOS traffic through a VPN client.
-- Connect from mobile SSH clients (Termius, Blink, ShellFish, etc.) using your Tailnet IP or MagicDNS name.
-- Optionally start/stop, copy your Tailnet IP/MagicDNS, open the Tailscale login URL, inspect logs, and toggle **Launch at Login** from a zero-dependency menu-bar app (`LSUIElement = true`, no Dock icon).
+App-scoped Tailscale SSH forwarder for macOS, available as a lightweight menu-bar app (**`TSNetSSH.app`**) and a standalone Go CLI. It uses [`tailscale.com/tsnet`](https://pkg.go.dev/tailscale.com/tsnet) to join your Tailnet in userspace and forward port `22` to `127.0.0.1:22` without a system-wide VPN.
 
 ## Prerequisites
 
-1. **Enable macOS Remote Login:**  
-   `System Settings → General → Sharing → Remote Login` (ON).
-2. **A Tailscale account** (and Tailscale enabled on the client device you're SSHing from).
+- **macOS Remote Login enabled:** `System Settings → General → Sharing → Remote Login`
+- **Tailscale** enabled on the device you SSH from
 
-## Option 1: macOS Menu-Bar App (`TSNetSSH.app`)
+## Menu-Bar App (`TSNetSSH.app`)
 
-### Build from source
-Requires Go and Xcode Command Line Tools (`swiftc`).
+Build from source (requires Go and Xcode Command Line Tools):
 
 ```bash
 ./scripts/build-app.sh
 open dist/TSNetSSH.app
 ```
 
-Move `dist/TSNetSSH.app` to `/Applications/` if you'd like. The app is ad-hoc signed (`codesign --sign -`), so if you download a release zip from GitHub Releases, clear the quarantine attribute once before opening:
+Move `dist/TSNetSSH.app` to `/Applications/` if you'd like. The app is ad-hoc signed; for downloaded releases, run `xattr -cr TSNetSSH.app` once before opening.
 
-```bash
-xattr -cr TSNetSSH.app
-```
+From the menu bar you can **Start / Stop**, open the **Tailscale Login** link on first run, **Copy Tailnet IP / MagicDNS**, **Copy Recent Logs**, and toggle **Launch at Login**.
 
-### Menu items
-- **Status indicator:** Stopped / Starting / Needs Login / Online
-- **Open Tailscale Login…** (appears when first-time auth is required)
-- **Copy Tailnet IP** / **Copy MagicDNS** (when online)
-- **Start / Stop** toggle
-- **Launch at Login** (`SMAppService.mainApp`)
-- **Copy Recent Logs**
-- **Quit** (cleanly stops the bundled `tsnet-ssh-forward` process)
-
-## Option 2: Standalone CLI
+## Standalone CLI
 
 ```bash
 go build -o tsnet-ssh-forward .
 ./tsnet-ssh-forward
 ```
 
-On first run, open the `https://login.tailscale.com/...` URL printed to stderr (or set `TS_AUTHKEY`). State persists under `~/Library/Application Support/tsnet-ssh-forward` on macOS (`~/.local/share/tsnet-ssh-forward` elsewhere), so subsequent launches reconnect automatically.
-
-### Flags & Environment Variables
+On first run, open the login URL printed to stderr (or pass `TS_AUTHKEY`). State persists in `~/Library/Application Support/tsnet-ssh-forward` on macOS (`~/.local/share/tsnet-ssh-forward` elsewhere).
 
 | Flag | Env Var | Default | Description |
 | --- | --- | --- | --- |
@@ -62,25 +39,15 @@ On first run, open the `https://login.tailscale.com/...` URL printed to stderr (
 | `-ephemeral` | `TSNET_EPHEMERAL` | `false` | Register as an ephemeral node |
 | — | `TS_AUTHKEY` | unset | Optional headless auth key |
 
-## Connecting from Termius (or any SSH client)
+### Run at login (CLI only)
 
-- **Host:** `<hostname>.<your-tailnet>.ts.net` (or the node's `100.x.y.z` Tailnet IP)
-- **Port:** `22`
-- **Username:** your macOS username
-- **Use Mosh:** OFF (raw TCP SSH forwarding)
-- *(Optional)* Set a startup snippet such as `/opt/homebrew/bin/herdr` or `tmux attach` to drop straight into your terminal multiplexer.
-
-Tip: in the Tailscale admin console, disable key expiry for the node if you don't want to re-authenticate every 180 days.
-
-## Running the CLI via `launchd` (optional)
-
-See `launchd/com.local.tsnet-ssh-forward.plist.example`. Copy it to `~/Library/LaunchAgents/com.local.tsnet-ssh-forward.plist`, replace `/path/to/tsnet-ssh-forward`, and load it with:
+Skip this if you use `TSNetSSH.app`'s **Launch at Login** toggle. For the CLI, copy `launchd/com.local.tsnet-ssh-forward.plist.example` to `~/Library/LaunchAgents/com.local.tsnet-ssh-forward.plist`, replace `/path/to/tsnet-ssh-forward`, and run:
 
 ```bash
 launchctl load ~/Library/LaunchAgents/com.local.tsnet-ssh-forward.plist
 ```
 
-## Development & CI
+## Development
 
 ```bash
 go test -v -race ./...
@@ -88,6 +55,4 @@ go vet ./...
 ./scripts/build-app.sh
 ```
 
-`.github/workflows/release.yml` runs tests, `go vet`, and `./scripts/build-app.sh` on `macos-15`, and attaches `TSNetSSH-macos-arm64.zip` to a GitHub Release whenever a `v*` tag is pushed.
-
-All unit tests run completely offline against local loopback TCP listeners.
+`.github/workflows/release.yml` tests and builds `TSNetSSH-macos-arm64.zip` on `macos-15`, publishing a GitHub Release on `v*` tags.
