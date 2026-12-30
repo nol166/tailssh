@@ -75,6 +75,13 @@ func run() error {
 		return fmt.Errorf("start tsnet: %w", err)
 	}
 
+	// Wait until the node is running before querying its status. Otherwise,
+	// Status can return before the Tailscale IP addresses are available.
+	if _, err := srv.Up(ctx); err != nil {
+		_ = srv.Close()
+		return fmt.Errorf("wait for tsnet: %w", err)
+	}
+
 	ln, err := srv.Listen("tcp", *listenAddr)
 	if err != nil {
 		_ = srv.Close()
@@ -144,9 +151,9 @@ func defaultStateDir() (string, error) {
 		return "", fmt.Errorf("find home directory: %w", err)
 	}
 	if runtime.GOOS == "darwin" {
-		return filepath.Join(home, "Library", "Application Support", "tsnet-ssh-forward"), nil
+		return filepath.Join(home, "Library", "Application Support", "tailssh"), nil
 	}
-	return filepath.Join(home, ".local", "share", "tsnet-ssh-forward"), nil
+	return filepath.Join(home, ".local", "share", "tailssh"), nil
 }
 
 func envOr(key, fallback string) string {

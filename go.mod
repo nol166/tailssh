@@ -1,4 +1,4 @@
-module tsnet-ssh-forward
+module tailssh
 
 go 1.27.4
 

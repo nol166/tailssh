@@ -3,18 +3,18 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>com.local.tsnet-ssh-forward</string>
+	<string>com.local.tailssh</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/path/to/tsnet-ssh-forward</string>
+		<string>/path/to/tailssh</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
 	<true/>
 	<key>StandardOutPath</key>
-	<string>/tmp/tsnet-ssh-forward.out.log</string>
+	<string>/tmp/tailssh.out.log</string>
 	<key>StandardErrorPath</key>
-	<string>/tmp/tsnet-ssh-forward.err.log</string>
+	<string>/tmp/tailssh.err.log</string>
 </dict>
 </plist>

@@ -1,33 +1,33 @@
-# tsnet-ssh-forward
+# tailssh
 
-App-scoped Tailscale SSH forwarder for macOS, available as a lightweight menu-bar app (**`TSNetSSH.app`**) and a standalone Go CLI. It uses [`tailscale.com/tsnet`](https://pkg.go.dev/tailscale.com/tsnet) to join your Tailnet in userspace and forward port `22` to `127.0.0.1:22` without a system-wide VPN.
+App-scoped Tailscale SSH forwarder for macOS, available as a lightweight menu-bar app (**`TailSSH.app`**) and a standalone Go CLI. It uses [`tailscale.com/tsnet`](https://pkg.go.dev/tailscale.com/tsnet) to join your Tailnet in userspace and forward port `22` to `127.0.0.1:22` without a system-wide VPN.
 
 ## Prerequisites
 
 - **macOS Remote Login enabled:** `System Settings → General → Sharing → Remote Login`
 - **Tailscale** enabled on the device you SSH from
 
-## Menu-Bar App (`TSNetSSH.app`)
+## Menu-Bar App (`TailSSH.app`)
 
 Build from source (requires Go and Xcode Command Line Tools):
 
 ```bash
 ./scripts/build-app.sh
-open dist/TSNetSSH.app
+open dist/TailSSH.app
 ```
 
-Move `dist/TSNetSSH.app` to `/Applications/` if you'd like. The app is ad-hoc signed; for downloaded releases, run `xattr -cr TSNetSSH.app` once before opening.
+Move `dist/TailSSH.app` to `/Applications/` if you'd like. The app is ad-hoc signed; for downloaded releases, run `xattr -cr TailSSH.app` once before opening.
 
 From the menu bar you can **Start / Stop**, open the **Tailscale Login** link on first run, **Copy Tailnet IP / MagicDNS**, **Copy Recent Logs**, and toggle **Launch at Login**.
 
 ## Standalone CLI
 
 ```bash
-go build -o tsnet-ssh-forward .
-./tsnet-ssh-forward
+go build -o tailssh .
+./tailssh
 ```
 
-On first run, open the login URL printed to stderr (or pass `TS_AUTHKEY`). State persists in `~/Library/Application Support/tsnet-ssh-forward` on macOS (`~/.local/share/tsnet-ssh-forward` elsewhere).
+On first run, open the login URL printed to stderr (or pass `TS_AUTHKEY`). State persists in `~/Library/Application Support/tailssh` on macOS (`~/.local/share/tailssh` elsewhere).
 
 | Flag | Env Var | Default | Description |
 | --- | --- | --- | --- |
@@ -41,10 +41,10 @@ On first run, open the login URL printed to stderr (or pass `TS_AUTHKEY`). State
 
 ### Run at login (CLI only)
 
-Skip this if you use `TSNetSSH.app`'s **Launch at Login** toggle. For the CLI, copy `launchd/com.local.tsnet-ssh-forward.plist.example` to `~/Library/LaunchAgents/com.local.tsnet-ssh-forward.plist`, replace `/path/to/tsnet-ssh-forward`, and run:
+Skip this if you use `TailSSH.app`'s **Launch at Login** toggle. For the CLI, copy `launchd/com.local.tailssh.plist.example` to `~/Library/LaunchAgents/com.local.tailssh.plist`, replace `/path/to/tailssh`, and run:
 
 ```bash
-launchctl load ~/Library/LaunchAgents/com.local.tsnet-ssh-forward.plist
+launchctl load ~/Library/LaunchAgents/com.local.tailssh.plist
 ```
 
 ## Development
@@ -55,4 +55,4 @@ go vet ./...
 ./scripts/build-app.sh
 ```
 
-`.github/workflows/release.yml` tests and builds `TSNetSSH-macos-arm64.zip` on `macos-15`, publishing a GitHub Release on `v*` tags.
+`.github/workflows/release.yml` tests and builds `TailSSH-macos-arm64.zip` on `macos-15`, publishing a GitHub Release on `v*` tags.

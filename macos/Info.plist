@@ -5,15 +5,15 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>TSNetSSH</string>
+    <string>TailSSH</string>
     <key>CFBundleIdentifier</key>
-    <string>com.local.tsnet-ssh-forward</string>
+    <string>com.local.tailssh</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>TSNetSSH</string>
+    <string>TailSSH</string>
     <key>CFBundleDisplayName</key>
-    <string>TSNetSSH</string>
+    <string>TailSSH</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

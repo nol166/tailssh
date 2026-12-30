@@ -3,7 +3,7 @@ import AppKit
 import ServiceManagement
 
 @main
-struct TSNetSSHApp: App {
+struct TailSSHApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
@@ -24,7 +24,7 @@ private struct ForwarderMenuBarExtra: Scene {
     @ObservedObject var controller: ForwarderController
 
     var body: some Scene {
-        MenuBarExtra("TSNetSSH", systemImage: controller.systemImage) {
+        MenuBarExtra("TailSSH", systemImage: controller.systemImage) {
             ForwarderMenu(controller: controller)
         }
         .menuBarExtraStyle(.menu)
@@ -105,7 +105,7 @@ final class ForwarderController: ObservableObject {
     private var childBinaryURL: URL? {
         Bundle.main.executableURL?
             .deletingLastPathComponent()
-            .appendingPathComponent("tsnet-ssh-forward")
+            .appendingPathComponent("tailssh")
     }
 
     var isRunning: Bool {
