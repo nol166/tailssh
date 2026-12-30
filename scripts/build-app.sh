@@ -28,7 +28,7 @@ sips -z 1024 1024 macos/AppIcon.png --out "$ICONSET/icon_512x512@2x.png"
 
 iconutil -c icns "$ICONSET" -o "$RESOURCES_DIR/AppIcon.icns"
 
-PATH="/opt/homebrew/bin:$PATH" go build -o "$MACOS_DIR/tailssh" .
+PATH="/opt/homebrew/bin:$PATH" go build -o "$MACOS_DIR/tailssh-helper" .
 /usr/bin/swiftc -parse-as-library -O -o "$MACOS_DIR/TailSSH" macos/TailSSHApp.swift
 cp macos/Info.plist "$CONTENTS_DIR/Info.plist"
 codesign --force --deep --sign - "$APP_DIR"

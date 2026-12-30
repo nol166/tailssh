@@ -105,7 +105,7 @@ final class ForwarderController: ObservableObject {
     private var childBinaryURL: URL? {
         Bundle.main.executableURL?
             .deletingLastPathComponent()
-            .appendingPathComponent("tailssh")
+            .appendingPathComponent("tailssh-helper")
     }
 
     var isRunning: Bool {
