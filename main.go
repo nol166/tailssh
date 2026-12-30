@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/netip"
 	"os"
 	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -78,6 +80,7 @@ func run() error {
 		_ = srv.Close()
 		return fmt.Errorf("listen on tailnet: %w", err)
 	}
+	logNodeStatus(ctx, srv, *hostname)
 
 	dialer := &net.Dialer{Timeout: *dialTimeout}
 	forwarder := &Forwarder{
@@ -94,6 +97,45 @@ func run() error {
 		return fmt.Errorf("close tsnet: %w", serverErr)
 	}
 	return nil
+}
+
+func logNodeStatus(ctx context.Context, srv *tsnet.Server, hostname string) {
+	statusCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	lc, err := srv.LocalClient()
+	if err != nil {
+		log.Printf("warning: local client: %v", err)
+		return
+	}
+	st, err := lc.Status(statusCtx)
+	if err != nil {
+		log.Printf("warning: node status: %v", err)
+		return
+	}
+	if st == nil || st.Self == nil {
+		log.Printf("warning: node status unavailable")
+		return
+	}
+
+	ip := firstIPv4(st.TailscaleIPs, st.Self.TailscaleIPs)
+	if ip == "" {
+		log.Printf("warning: node status has no IPv4 address")
+		return
+	}
+	dns := strings.TrimSuffix(st.Self.DNSName, ".")
+	log.Printf("STATUS online ip=%s dns=%s hostname=%s", ip, dns, hostname)
+}
+
+func firstIPv4(addressGroups ...[]netip.Addr) string {
+	for _, addresses := range addressGroups {
+		for _, address := range addresses {
+			if address.Is4() {
+				return address.String()
+			}
+		}
+	}
+	return ""
 }
 
 func defaultStateDir() (string, error) {

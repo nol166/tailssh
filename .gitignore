@@ -1,3 +1,5 @@
 /tsnet-ssh-forward
 .DS_Store
 state/
+dist/
+*.app/
